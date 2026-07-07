@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clima en Venezuela</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-alt: #1e293b;
+    --card: #1e293b;
+    --card-border: #334155;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-warm: #fbbf24;
+    --accent-cold: #60a5fa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 3rem;
+  }
+
+  header {
+    max-width: 1100px;
+    margin: 0 auto 2rem;
+    text-align: center;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  header p {
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .updated {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 0.4rem;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1.1rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .city-name {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .region {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .icon {
+    font-size: 2.1rem;
+    line-height: 1;
+  }
+
+  .temp-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+
+  .temp {
+    font-size: 2.4rem;
+    font-weight: 700;
+  }
+
+  .condition {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .minmax {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+  }
+
+  .details {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--card-border);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .details span strong {
+    color: var(--text);
+    display: block;
+    font-size: 0.9rem;
+  }
+
+  footer {
+    max-width: 1100px;
+    margin: 2.5rem auto 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 999px;
+    padding: 0.15rem 0.7rem;
+    font-size: 0.72rem;
+    margin-top: 0.6rem;
+  }
+
+  @media (max-width: 480px) {
+    header h1 { font-size: 1.5rem; }
+    .temp { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌤️ Clima en Venezuela</h1>
+  <p>Panel de condiciones actuales en las principales ciudades del país</p>
+  <div class="updated" id="updated"></div>
+  <div class="badge">Datos de ejemplo · sin conexión a API en vivo</div>
+</header>
+
+<div class="container">
+  <div class="grid" id="grid"></div>
+</div>
+
+<footer>
+  Dashboard de demostración · Los valores son ilustrativos y no reflejan el clima real en tiempo real.
+</footer>
+
+<script>
+  const cities = [
+    { name: "Caracas", region: "Distrito Capital", icon: "⛅", temp: 26, min: 19, max: 28, condition: "Parcialmente nublado", humidity: 65, wind: 12 },
+    { name: "Maracaibo", region: "Zulia", icon: "☀️", temp: 34, min: 26, max: 36, condition: "Soleado", humidity: 55, wind: 15 },
+    { name: "Valencia", region: "Carabobo", icon: "🌤️", temp: 27, min: 20, max: 29, condition: "Mayormente soleado", humidity: 60, wind: 10 },
+    { name: "Barquisimeto", region: "Lara", icon: "☀️", temp: 30, min: 21, max: 32, condition: "Soleado", humidity: 45, wind: 14 },
+    { name: "Maracay", region: "Aragua", icon: "⛅", temp: 28, min: 20, max: 30, condition: "Parcialmente nublado", humidity: 58, wind: 9 },
+    { name: "Ciudad Guayana", region: "Bolívar", icon: "🌦️", temp: 29, min: 22, max: 31, condition: "Lluvias dispersas", humidity: 72, wind: 11 },
+    { name: "Mérida", region: "Mérida", icon: "🌥️", temp: 18, min: 11, max: 21, condition: "Nublado", humidity: 70, wind: 8 },
+    { name: "Barcelona", region: "Anzoátegui", icon: "☀️", temp: 31, min: 24, max: 33, condition: "Soleado", humidity: 62, wind: 16 },
+    { name: "Puerto La Cruz", region: "Anzoátegui", icon: "🌤️", temp: 30, min: 24, max: 32, condition: "Mayormente soleado", humidity: 66, wind: 17 },
+    { name: "San Cristóbal", region: "Táchira", icon: "🌧️", temp: 21, min: 15, max: 24, condition: "Lluvia moderada", humidity: 78, wind: 7 },
+    { name: "Mérida (Páramo)", region: "Mérida (alta montaña)", icon: "❄️", temp: 8, min: 2, max: 12, condition: "Frío, niebla", humidity: 80, wind: 20 },
+    { name: "Porlamar", region: "Nueva Esparta", icon: "☀️", temp: 32, min: 26, max: 34, condition: "Soleado, brisa marina", humidity: 68, wind: 22 }
+  ];
+
+  const grid = document.getElementById("grid");
+
+  grid.innerHTML = cities.map(c => `
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="city-name">${c.name}</div>
+          <div class="region">${c.region}</div>
+        </div>
+        <div class="icon">${c.icon}</div>
+      </div>
+      <div class="temp-row">
+        <div class="temp">${c.temp}°</div>
+        <div class="condition">${c.condition}</div>
+      </div>
+      <div class="minmax">Mín ${c.min}° · Máx ${c.max}°</div>
+      <div class="details">
+        <span>Humedad<strong>${c.humidity}%</strong></span>
+        <span>Viento<strong>${c.wind} km/h</strong></span>
+      </div>
+    </div>
+  `).join("");
+
+  const now = new Date();
+  document.getElementById("updated").textContent =
+    "Última actualización: " + now.toLocaleString("es-VE", { dateStyle: "long", timeStyle: "short" });
+</script>
+
+</body>
+</html>
