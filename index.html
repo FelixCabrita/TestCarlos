@@ -6,222 +6,767 @@
 <title>Clima en Venezuela</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --bg-alt: #1e293b;
-    --card: #1e293b;
-    --card-border: #334155;
-    --text: #f1f5f9;
-    --text-muted: #94a3b8;
-    --accent: #38bdf8;
-    --accent-warm: #fbbf24;
-    --accent-cold: #60a5fa;
+    --surface-1:      #fcfcfb;
+    --page-plane:      #f9f9f7;
+    --text-primary:    #0b0b0b;
+    --text-secondary:  #52514e;
+    --muted:           #898781;
+    --gridline:        #e1e0d9;
+    --baseline:        #c3c2b7;
+    --border:          rgba(11,11,11,0.10);
+    --series-max:      #e34948;
+    --series-min:      #2a78d6;
+    --series-precip:   #2a78d6;
+    --precip-track:    #cde2fb;
+    --card-hover:      #2a78d6;
+    --focus-ring:      #2a78d6;
+  }
+
+  :root[data-theme="dark"] {
+    --surface-1:      #1a1a19;
+    --page-plane:      #0d0d0d;
+    --text-primary:    #ffffff;
+    --text-secondary:  #c3c2b7;
+    --muted:           #898781;
+    --gridline:        #2c2c2a;
+    --baseline:        #383835;
+    --border:          rgba(255,255,255,0.10);
+    --series-max:      #e66767;
+    --series-min:      #3987e5;
+    --series-precip:   #3987e5;
+    --precip-track:    #184f95;
+    --card-hover:      #3987e5;
+    --focus-ring:      #3987e5;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --surface-1:      #1a1a19;
+      --page-plane:      #0d0d0d;
+      --text-primary:    #ffffff;
+      --text-secondary:  #c3c2b7;
+      --muted:           #898781;
+      --gridline:        #2c2c2a;
+      --baseline:        #383835;
+      --border:          rgba(255,255,255,0.10);
+      --series-max:      #e66767;
+      --series-min:      #3987e5;
+      --series-precip:   #3987e5;
+      --precip-track:    #184f95;
+      --card-hover:      #3987e5;
+      --focus-ring:      #3987e5;
+    }
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
-    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--page-plane);
+    color: var(--text-primary);
     min-height: 100vh;
-    padding: 2rem 1.5rem 3rem;
+    padding: 1.75rem 1.25rem 3rem;
+    transition: background 0.15s ease, color 0.15s ease;
   }
+
+  .container { max-width: 1180px; margin: 0 auto; }
 
   header {
-    max-width: 1100px;
-    margin: 0 auto 2rem;
-    text-align: center;
-  }
-
-  header h1 {
-    font-size: 2rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-  }
-
-  header p {
-    color: var(--text-muted);
-    margin-top: 0.5rem;
-    font-size: 0.95rem;
-  }
-
-  .updated {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    margin-top: 0.4rem;
-  }
-
-  .container {
-    max-width: 1100px;
-    margin: 0 auto;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 1.1rem;
-  }
-
-  .card {
-    background: var(--card);
-    border: 1px solid var(--card-border);
-    border-radius: 14px;
-    padding: 1.25rem;
-    transition: transform 0.15s ease, border-color 0.15s ease;
-  }
-
-  .card:hover {
-    transform: translateY(-3px);
-    border-color: var(--accent);
-  }
-
-  .card-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-  }
-
-  .city-name {
-    font-size: 1.05rem;
-    font-weight: 600;
-  }
-
-  .region {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-  }
-
-  .icon {
-    font-size: 2.1rem;
-    line-height: 1;
-  }
-
-  .temp-row {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    margin-top: 0.6rem;
-  }
-
-  .temp {
-    font-size: 2.4rem;
-    font-weight: 700;
-  }
-
-  .condition {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-  }
-
-  .minmax {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    margin-top: 0.3rem;
-  }
-
-  .details {
-    display: flex;
     gap: 1rem;
-    margin-top: 0.9rem;
-    padding-top: 0.8rem;
-    border-top: 1px solid var(--card-border);
-    font-size: 0.78rem;
-    color: var(--text-muted);
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
   }
 
-  .details span strong {
-    color: var(--text);
-    display: block;
-    font-size: 0.9rem;
+  header h1 {
+    font-size: 1.7rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
-  footer {
-    max-width: 1100px;
-    margin: 2.5rem auto 0;
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 0.78rem;
+  header p { color: var(--text-secondary); margin-top: 0.35rem; font-size: 0.9rem; }
+
+  .header-controls { display: flex; align-items: center; gap: 0.6rem; }
+
+  button, select, input[type="text"] {
+    font: inherit;
+    color: var(--text-primary);
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  button {
+    padding: 0.45rem 0.8rem;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--card-hover); }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.1rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
   }
 
   .badge {
-    display: inline-block;
-    background: rgba(56, 189, 248, 0.15);
-    color: var(--accent);
-    border: 1px solid rgba(56, 189, 248, 0.35);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     border-radius: 999px;
-    padding: 0.15rem 0.7rem;
+    padding: 0.2rem 0.7rem;
     font-size: 0.72rem;
-    margin-top: 0.6rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+  }
+  .badge.live { color: #0ca30c; border-color: #0ca30c; }
+  .badge.demo { color: #fab219; border-color: #fab219; }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .toolbar {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+    align-items: center;
+  }
+  .toolbar input[type="text"] { padding: 0.5rem 0.75rem; min-width: 220px; }
+  .toolbar select { padding: 0.5rem 0.6rem; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.1rem;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--card-hover); }
+  .card.active { border-color: var(--card-hover); box-shadow: 0 0 0 1px var(--card-hover) inset; }
+
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .city-name { font-size: 1.02rem; font-weight: 600; }
+  .region { font-size: 0.76rem; color: var(--muted); }
+  .icon { font-size: 2rem; line-height: 1; }
+
+  .temp-row { display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.55rem; }
+  .temp { font-size: 2.2rem; font-weight: 700; }
+  .condition { color: var(--text-secondary); font-size: 0.82rem; }
+  .minmax { font-size: 0.76rem; color: var(--muted); margin-top: 0.25rem; }
+
+  .details {
+    display: flex; gap: 1rem; margin-top: 0.85rem; padding-top: 0.75rem;
+    border-top: 1px solid var(--gridline); font-size: 0.76rem; color: var(--muted);
+  }
+  .details span strong { color: var(--text-primary); display: block; font-size: 0.88rem; font-weight: 600; }
+
+  /* Detail panel */
+  #detail {
+    margin-top: 1.75rem;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem;
+    display: none;
+  }
+  #detail.visible { display: block; }
+
+  .detail-head {
+    display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+  .detail-head h2 { font-size: 1.2rem; }
+  .detail-head p { color: var(--text-secondary); font-size: 0.82rem; margin-top: 0.2rem; }
+
+  .view-toggle { display: flex; gap: 0.4rem; }
+  .view-toggle button[aria-pressed="true"] { border-color: var(--card-hover); color: var(--card-hover); }
+
+  .legend { display: flex; gap: 1rem; margin-bottom: 0.6rem; font-size: 0.78rem; color: var(--text-secondary); }
+  .legend .key { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .legend .key .line { width: 16px; height: 2px; border-radius: 1px; display: inline-block; }
+
+  .chart-wrap { position: relative; }
+  svg text { font-family: inherit; }
+  .axis-label { fill: var(--muted); font-size: 11px; }
+  .gridline { stroke: var(--gridline); stroke-width: 1; }
+  .baseline { stroke: var(--baseline); stroke-width: 1; }
+
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 0.65rem;
+    font-size: 0.78rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    white-space: nowrap;
+    z-index: 5;
+  }
+  .tooltip.show { opacity: 1; }
+  .tooltip .t-date { color: var(--text-secondary); font-size: 0.72rem; margin-bottom: 0.25rem; }
+  .tooltip .t-row { display: flex; align-items: center; gap: 0.4rem; }
+  .tooltip .t-row .k { width: 12px; height: 2px; border-radius: 1px; }
+  .tooltip .t-row strong { color: var(--text-primary); margin-left: auto; padding-left: 0.6rem; }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  table.data-table th, table.data-table td {
+    text-align: left;
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--gridline);
+  }
+  table.data-table th { color: var(--muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.02em; }
+  table.data-table td.num, table.data-table th.num { font-variant-numeric: tabular-nums; }
+
+  .empty-state { text-align: center; color: var(--muted); padding: 2.5rem 1rem; font-size: 0.9rem; }
+
+  footer {
+    max-width: 1180px;
+    margin: 2.5rem auto 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
   }
 
   @media (max-width: 480px) {
-    header h1 { font-size: 1.5rem; }
-    .temp { font-size: 2rem; }
+    header h1 { font-size: 1.4rem; }
+    .temp { font-size: 1.9rem; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>🌤️ Clima en Venezuela</h1>
-  <p>Panel de condiciones actuales en las principales ciudades del país</p>
-  <div class="updated" id="updated"></div>
-  <div class="badge">Datos de ejemplo · sin conexión a API en vivo</div>
-</header>
-
 <div class="container">
+  <header>
+    <div>
+      <h1>🌤️ Clima en Venezuela</h1>
+      <p>Condiciones actuales y pronóstico a 7 días por ciudad</p>
+    </div>
+    <div class="header-controls">
+      <button id="refreshBtn" title="Actualizar ahora">↻ Actualizar</button>
+      <button id="themeBtn" title="Cambiar tema">🌓 Tema</button>
+    </div>
+  </header>
+
+  <div class="status-row">
+    <span class="badge" id="statusBadge"><span class="dot"></span><span id="statusText">Cargando…</span></span>
+    <span id="updatedText"></span>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="searchInput" placeholder="Buscar ciudad o estado…" aria-label="Buscar ciudad">
+    <select id="sortSelect" aria-label="Ordenar por">
+      <option value="name">Ordenar: Nombre (A-Z)</option>
+      <option value="temp-desc">Ordenar: Más caluroso primero</option>
+      <option value="temp-asc">Ordenar: Más fresco primero</option>
+    </select>
+  </div>
+
   <div class="grid" id="grid"></div>
+  <div class="empty-state" id="emptyState" style="display:none;">No se encontraron ciudades para esa búsqueda.</div>
+
+  <section id="detail" aria-live="polite"></section>
 </div>
 
 <footer>
-  Dashboard de demostración · Los valores son ilustrativos y no reflejan el clima real en tiempo real.
+  Datos en vivo: <strong>Open-Meteo</strong> (open-meteo.com) · Si no hay conexión, se muestran datos de ejemplo ilustrativos.
 </footer>
 
+<div class="tooltip" id="tooltip"></div>
+
 <script>
-  const cities = [
-    { name: "Caracas", region: "Distrito Capital", icon: "⛅", temp: 26, min: 19, max: 28, condition: "Parcialmente nublado", humidity: 65, wind: 12 },
-    { name: "Maracaibo", region: "Zulia", icon: "☀️", temp: 34, min: 26, max: 36, condition: "Soleado", humidity: 55, wind: 15 },
-    { name: "Valencia", region: "Carabobo", icon: "🌤️", temp: 27, min: 20, max: 29, condition: "Mayormente soleado", humidity: 60, wind: 10 },
-    { name: "Barquisimeto", region: "Lara", icon: "☀️", temp: 30, min: 21, max: 32, condition: "Soleado", humidity: 45, wind: 14 },
-    { name: "Maracay", region: "Aragua", icon: "⛅", temp: 28, min: 20, max: 30, condition: "Parcialmente nublado", humidity: 58, wind: 9 },
-    { name: "Ciudad Guayana", region: "Bolívar", icon: "🌦️", temp: 29, min: 22, max: 31, condition: "Lluvias dispersas", humidity: 72, wind: 11 },
-    { name: "Mérida", region: "Mérida", icon: "🌥️", temp: 18, min: 11, max: 21, condition: "Nublado", humidity: 70, wind: 8 },
-    { name: "Barcelona", region: "Anzoátegui", icon: "☀️", temp: 31, min: 24, max: 33, condition: "Soleado", humidity: 62, wind: 16 },
-    { name: "Puerto La Cruz", region: "Anzoátegui", icon: "🌤️", temp: 30, min: 24, max: 32, condition: "Mayormente soleado", humidity: 66, wind: 17 },
-    { name: "San Cristóbal", region: "Táchira", icon: "🌧️", temp: 21, min: 15, max: 24, condition: "Lluvia moderada", humidity: 78, wind: 7 },
-    { name: "Mérida (Páramo)", region: "Mérida (alta montaña)", icon: "❄️", temp: 8, min: 2, max: 12, condition: "Frío, niebla", humidity: 80, wind: 20 },
-    { name: "Porlamar", region: "Nueva Esparta", icon: "☀️", temp: 32, min: 26, max: 34, condition: "Soleado, brisa marina", humidity: 68, wind: 22 }
+(function () {
+  "use strict";
+
+  var CITIES = [
+    { id: "caracas",      name: "Caracas",         region: "Distrito Capital", lat: 10.4806, lon: -66.9036 },
+    { id: "maracaibo",    name: "Maracaibo",       region: "Zulia",            lat: 10.6427, lon: -71.6125 },
+    { id: "valencia",     name: "Valencia",        region: "Carabobo",         lat: 10.1621, lon: -68.0077 },
+    { id: "barquisimeto", name: "Barquisimeto",    region: "Lara",             lat: 10.0678, lon: -69.3467 },
+    { id: "maracay",      name: "Maracay",         region: "Aragua",           lat: 10.2469, lon: -67.5959 },
+    { id: "guayana",      name: "Ciudad Guayana",  region: "Bolívar",          lat: 8.3533,  lon: -62.6417 },
+    { id: "merida",       name: "Mérida",          region: "Mérida",          lat: 8.5921,  lon: -71.1526 },
+    { id: "barcelona",    name: "Barcelona",       region: "Anzoátegui",       lat: 10.1333, lon: -64.6833 },
+    { id: "puertolacruz", name: "Puerto La Cruz",  region: "Anzoátegui",       lat: 10.2136, lon: -64.6349 },
+    { id: "sancristobal", name: "San Cristóbal",   region: "Táchira",          lat: 7.7669,  lon: -72.2250 },
+    { id: "porlamar",     name: "Porlamar",        region: "Nueva Esparta",    lat: 10.9573, lon: -63.8517 },
+    { id: "ayacucho",     name: "Puerto Ayacucho", region: "Amazonas",         lat: 5.6639,  lon: -67.6236 }
   ];
 
-  const grid = document.getElementById("grid");
+  // WMO weather codes -> icon + description (used by Open-Meteo)
+  var WMO = {
+    0: ["☀️", "Despejado"], 1: ["🌤️", "Mayormente despejado"], 2: ["⛅", "Parcialmente nublado"], 3: ["☁️", "Nublado"],
+    45: ["🌫️", "Niebla"], 48: ["🌫️", "Niebla helada"],
+    51: ["🌦️", "Llovizna ligera"], 53: ["🌦️", "Llovizna"], 55: ["🌦️", "Llovizna densa"],
+    56: ["🌧️", "Llovizna helada"], 57: ["🌧️", "Llovizna helada densa"],
+    61: ["🌧️", "Lluvia ligera"], 63: ["🌧️", "Lluvia"], 65: ["🌧️", "Lluvia intensa"],
+    66: ["🌧️", "Lluvia helada"], 67: ["🌧️", "Lluvia helada intensa"],
+    71: ["❄️", "Nieve ligera"], 73: ["❄️", "Nieve"], 75: ["❄️", "Nieve intensa"], 77: ["❄️", "Granos de nieve"],
+    80: ["🌦️", "Chubascos ligeros"], 81: ["🌧️", "Chubascos"], 82: ["⛈️", "Chubascos intensos"],
+    85: ["🌨️", "Chubascos de nieve"], 86: ["🌨️", "Chubascos de nieve intensos"],
+    95: ["⛈️", "Tormenta eléctrica"], 96: ["⛈️", "Tormenta con granizo"], 99: ["⛈️", "Tormenta con granizo intenso"]
+  };
+  function wmo(code) { return WMO[code] || ["🌡️", "Sin datos"]; }
 
-  grid.innerHTML = cities.map(c => `
-    <div class="card">
-      <div class="card-top">
-        <div>
-          <div class="city-name">${c.name}</div>
-          <div class="region">${c.region}</div>
-        </div>
-        <div class="icon">${c.icon}</div>
-      </div>
-      <div class="temp-row">
-        <div class="temp">${c.temp}°</div>
-        <div class="condition">${c.condition}</div>
-      </div>
-      <div class="minmax">Mín ${c.min}° · Máx ${c.max}°</div>
-      <div class="details">
-        <span>Humedad<strong>${c.humidity}%</strong></span>
-        <span>Viento<strong>${c.wind} km/h</strong></span>
-      </div>
-    </div>
-  `).join("");
+  // Demo fallback data (used only if the live API is unreachable)
+  var DEMO = {
+    caracas:      { temp: 26, min: 19, max: 28, humidity: 65, wind: 12, code: 2 },
+    maracaibo:    { temp: 34, min: 26, max: 36, humidity: 55, wind: 15, code: 0 },
+    valencia:     { temp: 27, min: 20, max: 29, humidity: 60, wind: 10, code: 1 },
+    barquisimeto: { temp: 30, min: 21, max: 32, humidity: 45, wind: 14, code: 0 },
+    maracay:      { temp: 28, min: 20, max: 30, humidity: 58, wind: 9,  code: 2 },
+    guayana:      { temp: 29, min: 22, max: 31, humidity: 72, wind: 11, code: 80 },
+    merida:       { temp: 18, min: 11, max: 21, humidity: 70, wind: 8,  code: 3 },
+    barcelona:    { temp: 31, min: 24, max: 33, humidity: 62, wind: 16, code: 0 },
+    puertolacruz: { temp: 30, min: 24, max: 32, humidity: 66, wind: 17, code: 1 },
+    sancristobal: { temp: 21, min: 15, max: 24, humidity: 78, wind: 7,  code: 63 },
+    porlamar:     { temp: 32, min: 26, max: 34, humidity: 68, wind: 22, code: 0 },
+    ayacucho:     { temp: 33, min: 23, max: 35, humidity: 74, wind: 8,  code: 1 }
+  };
 
-  const now = new Date();
-  document.getElementById("updated").textContent =
-    "Última actualización: " + now.toLocaleString("es-VE", { dateStyle: "long", timeStyle: "short" });
+  var state = {
+    live: false,
+    data: {},        // id -> { temp, min, max, humidity, wind, code, daily: {dates,tmax,tmin,precip,codes} }
+    selected: null,
+    search: "",
+    sort: "name"
+  };
+
+  var grid = document.getElementById("grid");
+  var emptyState = document.getElementById("emptyState");
+  var detail = document.getElementById("detail");
+  var tooltip = document.getElementById("tooltip");
+  var statusBadge = document.getElementById("statusBadge");
+  var statusText = document.getElementById("statusText");
+  var updatedText = document.getElementById("updatedText");
+
+  function fmtTime(d) {
+    return d.toLocaleString("es-VE", { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function setStatus(live, when) {
+    state.live = live;
+    statusBadge.className = "badge " + (live ? "live" : "demo");
+    statusText.textContent = live ? "Datos en vivo · Open-Meteo" : "Sin conexión · datos de ejemplo";
+    updatedText.textContent = "Última actualización: " + fmtTime(when || new Date());
+  }
+
+  function loadDemo() {
+    var out = {};
+    Object.keys(DEMO).forEach(function (id) {
+      var d = DEMO[id];
+      var dates = [];
+      var tmax = [], tmin = [], precip = [], codes = [];
+      for (var i = 0; i < 7; i++) {
+        var day = new Date();
+        day.setDate(day.getDate() + i);
+        dates.push(day.toISOString().slice(0, 10));
+        tmax.push(d.max + (i % 3) - 1);
+        tmin.push(d.min + (i % 2));
+        precip.push([10, 30, 60, 20, 5, 40, 15][i]);
+        codes.push(d.code);
+      }
+      out[id] = {
+        temp: d.temp, min: d.min, max: d.max, humidity: d.humidity, wind: d.wind, code: d.code,
+        daily: { dates: dates, tmax: tmax, tmin: tmin, precip: precip, codes: codes }
+      };
+    });
+    state.data = out;
+    setStatus(false);
+  }
+
+  function fetchLive() {
+    var lats = CITIES.map(function (c) { return c.lat; }).join(",");
+    var lons = CITIES.map(function (c) { return c.lon; }).join(",");
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + lats + "&longitude=" + lons +
+      "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m" +
+      "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code" +
+      "&timezone=auto&forecast_days=7";
+
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 8000);
+
+    return fetch(url, { signal: controller.signal })
+      .then(function (res) {
+        clearTimeout(timeout);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (json) {
+        var results = Array.isArray(json) ? json : [json];
+        if (results.length !== CITIES.length) throw new Error("Respuesta inesperada");
+        var out = {};
+        CITIES.forEach(function (c, i) {
+          var r = results[i];
+          if (!r || r.error || !r.current || !r.daily) throw new Error("Datos incompletos para " + c.name);
+          out[c.id] = {
+            temp: Math.round(r.current.temperature_2m),
+            humidity: Math.round(r.current.relative_humidity_2m),
+            wind: Math.round(r.current.wind_speed_10m),
+            code: r.current.weather_code,
+            min: Math.round(r.daily.temperature_2m_min[0]),
+            max: Math.round(r.daily.temperature_2m_max[0]),
+            daily: {
+              dates: r.daily.time,
+              tmax: r.daily.temperature_2m_max.map(Math.round),
+              tmin: r.daily.temperature_2m_min.map(Math.round),
+              precip: r.daily.precipitation_probability_max,
+              codes: r.daily.weather_code
+            }
+          };
+        });
+        state.data = out;
+        setStatus(true);
+      });
+  }
+
+  function refresh() {
+    statusText.textContent = "Actualizando…";
+    fetchLive()
+      .then(renderAll)
+      .catch(function (err) {
+        console.warn("No se pudo obtener datos en vivo, usando datos de ejemplo:", err);
+        loadDemo();
+        renderAll();
+      });
+  }
+
+  function filteredSortedCities() {
+    var q = state.search.trim().toLowerCase();
+    var list = CITIES.filter(function (c) {
+      return !q || c.name.toLowerCase().indexOf(q) !== -1 || c.region.toLowerCase().indexOf(q) !== -1;
+    });
+    list = list.slice().sort(function (a, b) {
+      if (state.sort === "name") return a.name.localeCompare(b.name, "es");
+      var ta = (state.data[a.id] || {}).temp || 0;
+      var tb = (state.data[b.id] || {}).temp || 0;
+      return state.sort === "temp-desc" ? tb - ta : ta - tb;
+    });
+    return list;
+  }
+
+  function renderCards() {
+    var list = filteredSortedCities();
+    emptyState.style.display = list.length ? "none" : "block";
+    grid.innerHTML = list.map(function (c) {
+      var d = state.data[c.id];
+      if (!d) return "";
+      var w = wmo(d.code);
+      var active = state.selected === c.id ? " active" : "";
+      return (
+        '<button class="card' + active + '" data-id="' + c.id + '" aria-pressed="' + (state.selected === c.id) + '">' +
+          '<div class="card-top">' +
+            '<div><div class="city-name">' + escapeHtml(c.name) + '</div><div class="region">' + escapeHtml(c.region) + '</div></div>' +
+            '<div class="icon" aria-hidden="true">' + w[0] + '</div>' +
+          '</div>' +
+          '<div class="temp-row"><div class="temp">' + d.temp + '°</div><div class="condition">' + w[1] + '</div></div>' +
+          '<div class="minmax">Mín ' + d.min + '° · Máx ' + d.max + '°</div>' +
+          '<div class="details">' +
+            '<span>Humedad<strong>' + d.humidity + '%</strong></span>' +
+            '<span>Viento<strong>' + d.wind + ' km/h</strong></span>' +
+          '</div>' +
+        '</button>'
+      );
+    }).join("");
+
+    Array.prototype.forEach.call(grid.querySelectorAll(".card"), function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-id");
+        state.selected = state.selected === id ? null : id;
+        renderAll();
+        if (state.selected) {
+          detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  var detailView = "chart"; // "chart" | "table"
+
+  function renderDetail() {
+    if (!state.selected || !state.data[state.selected]) {
+      detail.classList.remove("visible");
+      detail.innerHTML = "";
+      return;
+    }
+    var city = CITIES.find(function (c) { return c.id === state.selected; });
+    var d = state.data[state.selected];
+    detail.classList.add("visible");
+
+    detail.innerHTML =
+      '<div class="detail-head">' +
+        '<div><h2>Pronóstico 7 días · ' + escapeHtml(city.name) + '</h2>' +
+        '<p>' + escapeHtml(city.region) + ' · Temperatura máx/mín y probabilidad de lluvia</p></div>' +
+        '<div class="view-toggle">' +
+          '<button id="viewChartBtn" aria-pressed="' + (detailView === "chart") + '">Gráfico</button>' +
+          '<button id="viewTableBtn" aria-pressed="' + (detailView === "table") + '">Tabla</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="legend">' +
+        '<span class="key"><span class="line" style="background:var(--series-max)"></span>Máxima</span>' +
+        '<span class="key"><span class="line" style="background:var(--series-min)"></span>Mínima</span>' +
+      '</div>' +
+      '<div id="detailBody"></div>';
+
+    document.getElementById("viewChartBtn").addEventListener("click", function () { detailView = "chart"; renderDetail(); });
+    document.getElementById("viewTableBtn").addEventListener("click", function () { detailView = "table"; renderDetail(); });
+
+    var body = document.getElementById("detailBody");
+    if (detailView === "chart") {
+      body.appendChild(buildTempChart(d.daily));
+      body.appendChild(buildPrecipChart(d.daily));
+    } else {
+      body.appendChild(buildTable(d.daily));
+    }
+  }
+
+  function dayLabel(iso) {
+    var d = new Date(iso + "T12:00:00");
+    return d.toLocaleDateString("es-VE", { weekday: "short", day: "numeric" });
+  }
+
+  function buildTempChart(daily) {
+    var wrap = document.createElement("div");
+    wrap.className = "chart-wrap";
+    var W = 640, H = 200, padL = 30, padR = 16, padT = 16, padB = 28;
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+    var n = daily.dates.length;
+    var allVals = daily.tmax.concat(daily.tmin);
+    var vMin = Math.min.apply(null, allVals) - 2;
+    var vMax = Math.max.apply(null, allVals) + 2;
+    var x = function (i) { return padL + (innerW * i) / (n - 1); };
+    var y = function (v) { return padT + innerH - (innerH * (v - vMin)) / (vMax - vMin); };
+
+    var gridlines = "";
+    var steps = 4;
+    for (var s = 0; s <= steps; s++) {
+      var gy = padT + (innerH * s) / steps;
+      var val = Math.round(vMax - ((vMax - vMin) * s) / steps);
+      gridlines += '<line class="gridline" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + gy + '" y2="' + gy + '"/>';
+      gridlines += '<text class="axis-label" x="' + (padL - 6) + '" y="' + (gy + 4) + '" text-anchor="end">' + val + '°</text>';
+    }
+
+    function linePath(vals) {
+      return vals.map(function (v, i) { return (i === 0 ? "M" : "L") + x(i) + "," + y(v); }).join(" ");
+    }
+
+    var xLabels = "";
+    daily.dates.forEach(function (iso, i) {
+      xLabels += '<text class="axis-label" x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + dayLabel(iso) + '</text>';
+    });
+
+    var dotsMax = daily.tmax.map(function (v, i) {
+      return '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="4" fill="var(--series-max)" stroke="var(--surface-1)" stroke-width="2" data-i="' + i + '"/>';
+    }).join("");
+    var dotsMin = daily.tmin.map(function (v, i) {
+      return '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="4" fill="var(--series-min)" stroke="var(--surface-1)" stroke-width="2" data-i="' + i + '"/>';
+    }).join("");
+
+    var svgEl = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svgEl.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svgEl.setAttribute("width", "100%");
+    svgEl.setAttribute("height", H);
+    svgEl.innerHTML =
+      gridlines +
+      '<line class="baseline" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + innerH) + '" y2="' + (padT + innerH) + '"/>' +
+      '<path d="' + linePath(daily.tmax) + '" fill="none" stroke="var(--series-max)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + linePath(daily.tmin) + '" fill="none" stroke="var(--series-min)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      dotsMax + dotsMin + xLabels +
+      '<rect class="hit-layer" x="' + padL + '" y="' + padT + '" width="' + innerW + '" height="' + innerH + '" fill="transparent"/>';
+
+    wrap.appendChild(svgEl);
+    attachCrosshair(svgEl, wrap, daily, x, padL, padR, W, "temp");
+    return wrap;
+  }
+
+  function buildPrecipChart(daily) {
+    var wrap = document.createElement("div");
+    wrap.className = "chart-wrap";
+    wrap.style.marginTop = "1.4rem";
+    var title = document.createElement("div");
+    title.className = "legend";
+    title.textContent = "Probabilidad de lluvia (%)";
+    wrap.appendChild(title);
+
+    var W = 640, H = 160, padL = 30, padR = 16, padT = 10, padB = 28;
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+    var n = daily.precip.length;
+    var bandW = innerW / n;
+    var barW = Math.min(24, bandW * 0.6);
+    var vMax = 100;
+    var y = function (v) { return padT + innerH - (innerH * v) / vMax; };
+
+    var bars = "";
+    daily.precip.forEach(function (v, i) {
+      var cx = padL + bandW * i + bandW / 2;
+      var barY = y(v);
+      var barH = padT + innerH - barY;
+      bars += '<rect x="' + (cx - barW / 2) + '" y="' + barY + '" width="' + barW + '" height="' + barH +
+        '" rx="4" ry="4" fill="var(--series-precip)" data-i="' + i + '"/>';
+    });
+
+    var xLabels = "";
+    daily.dates.forEach(function (iso, i) {
+      var cx = padL + bandW * i + bandW / 2;
+      xLabels += '<text class="axis-label" x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle">' + dayLabel(iso) + '</text>';
+    });
+
+    var gridlines = "";
+    [0, 50, 100].forEach(function (v) {
+      var gy = y(v);
+      gridlines += '<line class="gridline" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + gy + '" y2="' + gy + '"/>';
+      gridlines += '<text class="axis-label" x="' + (padL - 6) + '" y="' + (gy + 4) + '" text-anchor="end">' + v + '</text>';
+    });
+
+    var svgEl = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svgEl.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svgEl.setAttribute("width", "100%");
+    svgEl.setAttribute("height", H);
+    svgEl.innerHTML = gridlines +
+      '<line class="baseline" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + innerH) + '" y2="' + (padT + innerH) + '"/>' +
+      bars + xLabels;
+
+    wrap.appendChild(svgEl);
+
+    Array.prototype.forEach.call(svgEl.querySelectorAll("rect[data-i]"), function (rect) {
+      rect.style.cursor = "pointer";
+      rect.addEventListener("pointerenter", function (ev) { showTooltip(ev, wrap, daily, parseInt(rect.getAttribute("data-i"), 10), "precip"); });
+      rect.addEventListener("pointermove", function (ev) { positionTooltip(ev, wrap); });
+      rect.addEventListener("pointerleave", hideTooltip);
+    });
+
+    return wrap;
+  }
+
+  function attachCrosshair(svgEl, wrap, daily, xScale, padL, padR, W, kind) {
+    var n = daily.dates.length;
+    var hitLayer = svgEl.querySelector(".hit-layer");
+    hitLayer.style.cursor = "crosshair";
+    var crosshair = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    crosshair.setAttribute("class", "gridline");
+    crosshair.setAttribute("y1", "16");
+    crosshair.setAttribute("y2", "172");
+    crosshair.setAttribute("stroke-dasharray", "0");
+    crosshair.style.opacity = "0";
+    svgEl.appendChild(crosshair);
+
+    hitLayer.addEventListener("pointermove", function (ev) {
+      var rect = svgEl.getBoundingClientRect();
+      var scaleX = rect.width ? (W / rect.width) : 1;
+      var localX = (ev.clientX - rect.left) * scaleX;
+      var i = Math.round(((localX - padL) / (W - padL - padR)) * (n - 1));
+      i = Math.max(0, Math.min(n - 1, i));
+      crosshair.setAttribute("x1", xScale(i));
+      crosshair.setAttribute("x2", xScale(i));
+      crosshair.style.opacity = "1";
+      showTooltip(ev, wrap, daily, i, kind);
+      positionTooltip(ev, wrap);
+    });
+    hitLayer.addEventListener("pointerleave", function () {
+      crosshair.style.opacity = "0";
+      hideTooltip();
+    });
+  }
+
+  function showTooltip(ev, wrap, daily, i, kind) {
+    var w = wmo(daily.codes[i]);
+    var html = '<div class="t-date">' + dayLabel(daily.dates[i]) + ' · ' + w[1] + '</div>';
+    if (kind === "temp") {
+      html += '<div class="t-row"><span class="k" style="background:var(--series-max)"></span>Máx<strong>' + daily.tmax[i] + '°</strong></div>';
+      html += '<div class="t-row"><span class="k" style="background:var(--series-min)"></span>Mín<strong>' + daily.tmin[i] + '°</strong></div>';
+    } else {
+      html += '<div class="t-row"><span class="k" style="background:var(--series-precip)"></span>Lluvia<strong>' + daily.precip[i] + '%</strong></div>';
+    }
+    tooltip.innerHTML = html;
+    tooltip.classList.add("show");
+  }
+
+  function positionTooltip(ev, wrap) {
+    var containerRect = document.body.getBoundingClientRect();
+    tooltip.style.left = (ev.clientX - containerRect.left + 14) + "px";
+    tooltip.style.top = (ev.clientY - containerRect.top - 10) + "px";
+  }
+
+  function hideTooltip() {
+    tooltip.classList.remove("show");
+  }
+
+  function buildTable(daily) {
+    var table = document.createElement("table");
+    table.className = "data-table";
+    var rows = daily.dates.map(function (iso, i) {
+      var w = wmo(daily.codes[i]);
+      return "<tr><td>" + dayLabel(iso) + "</td><td>" + w[0] + " " + w[1] + "</td>" +
+        '<td class="num">' + daily.tmax[i] + "°</td>" +
+        '<td class="num">' + daily.tmin[i] + "°</td>" +
+        '<td class="num">' + daily.precip[i] + "%</td></tr>";
+    }).join("");
+    table.innerHTML =
+      "<thead><tr><th>Día</th><th>Condición</th><th class=\"num\">Máx</th><th class=\"num\">Mín</th><th class=\"num\">Lluvia</th></tr></thead>" +
+      "<tbody>" + rows + "</tbody>";
+    return table;
+  }
+
+  function renderAll() {
+    renderCards();
+    renderDetail();
+  }
+
+  // Controls
+  document.getElementById("searchInput").addEventListener("input", function (e) {
+    state.search = e.target.value;
+    renderCards();
+  });
+  document.getElementById("sortSelect").addEventListener("change", function (e) {
+    state.sort = e.target.value;
+    renderCards();
+  });
+  document.getElementById("refreshBtn").addEventListener("click", refresh);
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var root = document.documentElement;
+    var current = root.getAttribute("data-theme");
+    var next = current === "dark" ? "light" : (current === "light" ? null : "dark");
+    if (next) { root.setAttribute("data-theme", next); localStorage.setItem("theme", next); }
+    else { root.removeAttribute("data-theme"); localStorage.removeItem("theme"); }
+  });
+
+  var savedTheme = localStorage.getItem("theme");
+  if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+
+  // Initial load + auto-refresh every 10 minutes
+  refresh();
+  setInterval(refresh, 10 * 60 * 1000);
+})();
 </script>
 
 </body>
